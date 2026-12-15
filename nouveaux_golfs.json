@@ -1,0 +1,772 @@
+{
+  "saintmalo": {
+    "name": "Saint-Malo Golf Resort",
+    "label": "Saint-Malo",
+    "center": [
+      48.49637,
+      -1.83933
+    ],
+    "holes": [
+      {
+        "number": 1,
+        "par": 5,
+        "white": 467,
+        "yellow": 436,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 2,
+        "par": 4,
+        "white": 307,
+        "yellow": 307,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 3,
+        "par": 4,
+        "white": 328,
+        "yellow": 313,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 4,
+        "par": 3,
+        "white": 158,
+        "yellow": 147,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 5,
+        "par": 4,
+        "white": 397,
+        "yellow": 371,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 6,
+        "par": 3,
+        "white": 157,
+        "yellow": 134,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 7,
+        "par": 5,
+        "white": 436,
+        "yellow": 436,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 8,
+        "par": 4,
+        "white": 278,
+        "yellow": 278,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 9,
+        "par": 4,
+        "white": 382,
+        "yellow": 369,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 10,
+        "par": 4,
+        "white": 352,
+        "yellow": 339,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 11,
+        "par": 3,
+        "white": 140,
+        "yellow": 130,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 12,
+        "par": 4,
+        "white": 367,
+        "yellow": 342,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 13,
+        "par": 4,
+        "white": 357,
+        "yellow": 345,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 14,
+        "par": 3,
+        "white": 178,
+        "yellow": 143,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 15,
+        "par": 5,
+        "white": 471,
+        "yellow": 435,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 16,
+        "par": 4,
+        "white": 367,
+        "yellow": 329,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 17,
+        "par": 4,
+        "white": 344,
+        "yellow": 308,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 18,
+        "par": 5,
+        "white": 471,
+        "yellow": 416,
+        "greenLat": null,
+        "greenLon": null
+      }
+    ]
+  },
+  "dinard": {
+    "name": "Dinard Golf",
+    "label": "Dinard",
+    "center": [
+      48.632156,
+      -2.136556
+    ],
+    "holes": [
+      {
+        "number": 1,
+        "par": 4,
+        "white": 366,
+        "yellow": 351,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 2,
+        "par": 4,
+        "white": 446,
+        "yellow": 432,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 3,
+        "par": 4,
+        "white": 343,
+        "yellow": 319,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 4,
+        "par": 5,
+        "white": 477,
+        "yellow": 461,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 5,
+        "par": 4,
+        "white": 363,
+        "yellow": 352,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 6,
+        "par": 4,
+        "white": 310,
+        "yellow": 300,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 7,
+        "par": 3,
+        "white": 135,
+        "yellow": 102,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 8,
+        "par": 4,
+        "white": 326,
+        "yellow": 323,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 9,
+        "par": 3,
+        "white": 158,
+        "yellow": 142,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 10,
+        "par": 4,
+        "white": 348,
+        "yellow": 313,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 11,
+        "par": 4,
+        "white": 304,
+        "yellow": 304,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 12,
+        "par": 3,
+        "white": 149,
+        "yellow": 125,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 13,
+        "par": 3,
+        "white": 152,
+        "yellow": 148,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 14,
+        "par": 4,
+        "white": 324,
+        "yellow": 324,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 15,
+        "par": 4,
+        "white": 286,
+        "yellow": 286,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 16,
+        "par": 4,
+        "white": 423,
+        "yellow": 352,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 17,
+        "par": 3,
+        "white": 91,
+        "yellow": 91,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 18,
+        "par": 4,
+        "white": 333,
+        "yellow": 326,
+        "greenLat": null,
+        "greenLon": null
+      }
+    ]
+  },
+  "lesormes": {
+    "name": "Golf des Ormes",
+    "label": "Les Ormes",
+    "center": [
+      48.48946,
+      -1.72752
+    ],
+    "holes": [
+      {
+        "number": 1,
+        "par": 5,
+        "white": 518,
+        "yellow": 488,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 2,
+        "par": 3,
+        "white": 158,
+        "yellow": 158,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 3,
+        "par": 5,
+        "white": 469,
+        "yellow": 437,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 4,
+        "par": 4,
+        "white": 321,
+        "yellow": 321,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 5,
+        "par": 4,
+        "white": 262,
+        "yellow": 244,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 6,
+        "par": 4,
+        "white": 411,
+        "yellow": 380,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 7,
+        "par": 5,
+        "white": 521,
+        "yellow": 476,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 8,
+        "par": 3,
+        "white": 152,
+        "yellow": 152,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 9,
+        "par": 4,
+        "white": 342,
+        "yellow": 319,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 10,
+        "par": 4,
+        "white": 296,
+        "yellow": 296,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 11,
+        "par": 3,
+        "white": 120,
+        "yellow": 120,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 12,
+        "par": 4,
+        "white": 326,
+        "yellow": 312,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 13,
+        "par": 4,
+        "white": 401,
+        "yellow": 388,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 14,
+        "par": 5,
+        "white": 435,
+        "yellow": 411,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 15,
+        "par": 3,
+        "white": 175,
+        "yellow": 166,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 16,
+        "par": 5,
+        "white": 506,
+        "yellow": 484,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 17,
+        "par": 3,
+        "white": 171,
+        "yellow": 162,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 18,
+        "par": 4,
+        "white": 331,
+        "yellow": 310,
+        "greenLat": null,
+        "greenLon": null
+      }
+    ]
+  },
+  "pleneuf": {
+    "name": "Golf de Pléneuf-Val-André",
+    "label": "Pléneuf-Val-André",
+    "center": [
+      48.595038,
+      -2.535396
+    ],
+    "holes": [
+      {
+        "number": 1,
+        "par": 5,
+        "white": 445,
+        "yellow": 415,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 2,
+        "par": 4,
+        "white": 400,
+        "yellow": 370,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 3,
+        "par": 3,
+        "white": 183,
+        "yellow": 171,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 4,
+        "par": 4,
+        "white": 325,
+        "yellow": 313,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 5,
+        "par": 4,
+        "white": 346,
+        "yellow": 324,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 6,
+        "par": 4,
+        "white": 383,
+        "yellow": 365,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 7,
+        "par": 5,
+        "white": 465,
+        "yellow": 425,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 8,
+        "par": 3,
+        "white": 146,
+        "yellow": 146,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 9,
+        "par": 4,
+        "white": 371,
+        "yellow": 347,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 10,
+        "par": 4,
+        "white": 289,
+        "yellow": 258,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 11,
+        "par": 5,
+        "white": 478,
+        "yellow": 443,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 12,
+        "par": 4,
+        "white": 326,
+        "yellow": 326,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 13,
+        "par": 3,
+        "white": 149,
+        "yellow": 137,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 14,
+        "par": 5,
+        "white": 412,
+        "yellow": 365,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 15,
+        "par": 3,
+        "white": 108,
+        "yellow": 108,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 16,
+        "par": 4,
+        "white": 348,
+        "yellow": 334,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 17,
+        "par": 4,
+        "white": 322,
+        "yellow": 304,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 18,
+        "par": 4,
+        "white": 359,
+        "yellow": 348,
+        "greenLat": null,
+        "greenLon": null
+      }
+    ]
+  },
+  "saintcast": {
+    "name": "Golf de Saint-Cast",
+    "label": "Saint-Cast",
+    "center": [
+      48.605553,
+      -2.236228
+    ],
+    "holes": [
+      {
+        "number": 1,
+        "par": 5,
+        "white": 453,
+        "yellow": 422,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 2,
+        "par": 3,
+        "white": 142,
+        "yellow": 133,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 3,
+        "par": 4,
+        "white": 282,
+        "yellow": 274,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 4,
+        "par": 3,
+        "white": 116,
+        "yellow": 103,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 5,
+        "par": 5,
+        "white": 442,
+        "yellow": 442,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 6,
+        "par": 4,
+        "white": 291,
+        "yellow": 259,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 7,
+        "par": 4,
+        "white": 320,
+        "yellow": 311,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 8,
+        "par": 4,
+        "white": 322,
+        "yellow": 322,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 9,
+        "par": 4,
+        "white": 305,
+        "yellow": 295,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 10,
+        "par": 3,
+        "white": 144,
+        "yellow": 123,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 11,
+        "par": 4,
+        "white": 302,
+        "yellow": 282,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 12,
+        "par": 3,
+        "white": 144,
+        "yellow": 128,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 13,
+        "par": 4,
+        "white": 240,
+        "yellow": 240,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 14,
+        "par": 4,
+        "white": 389,
+        "yellow": 366,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 15,
+        "par": 4,
+        "white": 369,
+        "yellow": 331,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 16,
+        "par": 4,
+        "white": 281,
+        "yellow": 281,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 17,
+        "par": 4,
+        "white": 317,
+        "yellow": 315,
+        "greenLat": null,
+        "greenLon": null
+      },
+      {
+        "number": 18,
+        "par": 3,
+        "white": 150,
+        "yellow": 146,
+        "greenLat": null,
+        "greenLon": null
+      }
+    ]
+  }
+}

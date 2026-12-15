@@ -198,10 +198,13 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
 
-  fetch("courses.json", { cache: "no-store" })
-    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(data => {
-      courses = data;
+  const lire = f => fetch(f, { cache: "no-store" })
+    .then(r => { if (!r.ok) throw new Error(f + " : HTTP " + r.status); return r.json(); });
+
+  // nouveaux_golfs.json est facultatif. courses.json gagne toujours : les greens déjà pointés ne sont jamais écrasés.
+  Promise.all([lire("courses.json"), lire("nouveaux_golfs.json").catch(err => { console.warn(err); return {}; })])
+    .then(([data, nouveaux]) => {
+      courses = { ...data, ...nouveaux, ...data }; // premier data : garde tes golfs en tête de liste
       const cles = Object.keys(courses).filter(k => courses[k].holes);
       cles.forEach(k => {
         $("golf").add(new Option(courses[k].label || courses[k].name, k));
@@ -217,7 +220,7 @@
       ouvrir($("golf").value);
     })
     .catch(err => {
-      $("etat").textContent = "Impossible de lire courses.json : " + err.message;
+      $("etat").textContent = "Lecture impossible : " + err.message;
       $("osm").disabled = $("telecharger").disabled = true;
     });
   </script>
