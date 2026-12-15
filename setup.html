@@ -81,23 +81,15 @@
       gap: 10px;
     }
 
-    .course-btn {
-      flex: 1 1 45%;
-      padding: 8px;
-      border-radius: 999px;
-      border: 2px solid #e5e7eb;
-      background: #f9fafb;
-      font-size: 13px;
+    #courseSelect {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px; /* sous 16px, l'iPhone zoome sur le champ */
       font-weight: 600;
       color: #111827;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .course-btn.active {
-      border-color: #111827;
-      background: #111827;
-      color: #f9fafb;
+      background: #f9fafb;
+      border: 2px solid #d1d5db;
+      border-radius: 12px;
     }
 
     /* Joueurs */
@@ -236,8 +228,8 @@
 
   <!-- Parcours -->
   <div class="card">
-    <h2>Parcours</h2>
-    <div class="course-btns" id="courseBtns" style="flex-wrap:wrap;"></div>
+    <h2><label for="courseSelect">Parcours</label></h2>
+    <select id="courseSelect"></select>
     <div id="courseStatus" style="font-size:13px; color:#6b7280; margin-top:10px;" role="status"></div>
   </div>
 
@@ -302,7 +294,7 @@
     const visible = partieACommence(partie);
     document.getElementById("resumeCard").hidden = !visible;
     if (!visible) return;
-    const parcours = document.querySelector(`.course-btn[data-course="${partie.setup.courseKey}"]`)?.textContent;
+    const parcours = [...document.getElementById("courseSelect").options].find(o => o.value === partie.setup.courseKey)?.text;
     document.getElementById("resumeText").textContent =
       `${parcours || partie.setup.courseKey} · ${partie.players.map(p => p.trigram).join(", ")} · trou ${partie.currentHoleIndex + 1}`;
   }
@@ -311,7 +303,6 @@
   });
   window.addEventListener("pageshow", afficherReprise); // aussi au retour arrière
 
-  let selectedCourse = "cice";
   let nbPlayers = 1;
   let tipsCategories = [];
   let selectedTipsCategory = 'decouverte';
@@ -355,31 +346,27 @@
   fetch("courses.json", { cache: "no-store" })
     .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(data => {
-      const container = document.getElementById("courseBtns");
-      const status = document.getElementById("courseStatus");
+      const select = document.getElementById("courseSelect");
+      let incomplets = 0;
       Object.entries(data).filter(([, c]) => c.holes).forEach(([key, course]) => {
         const manquants = course.holes.filter(h => !Number.isFinite(h.greenLat) || !Number.isFinite(h.greenLon)).length;
-        const btn = document.createElement("button");
-        btn.className = "course-btn" + (key === selectedCourse ? " active" : "");
-        btn.dataset.course = key;
-        btn.textContent = course.label || course.name;
-        btn.disabled = manquants > 0;
+        const option = new Option(course.label || course.name, key);
         if (manquants) {
-          btn.style.opacity = 0.5;
-          const ligne = document.createElement("div");
-          const lien = document.createElement("a");
-          lien.href = "parcours.html?golf=" + encodeURIComponent(key);
-          lien.textContent = `${course.label || course.name} : ${manquants} greens à pointer →`;
-          ligne.appendChild(lien);
-          status.appendChild(ligne);
+          incomplets++;
+          option.disabled = true;
+          option.text += ` (${manquants} greens à pointer)`;
         }
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".course-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          selectedCourse = key;
-        });
-        container.appendChild(btn);
+        select.add(option);
       });
+      const premier = [...select.options].find(o => !o.disabled);
+      if (!premier) throw new Error("aucun golf complet, pointe d'abord les greens dans parcours.html");
+      select.value = premier.value;
+      if (incomplets) {
+        const lien = document.createElement("a");
+        lien.href = "parcours.html";
+        lien.textContent = "Pointer les greens manquants →";
+        document.getElementById("courseStatus").appendChild(lien);
+      }
       afficherReprise(); // le nom du parcours vient d'arriver
     })
     .catch(err => {
@@ -458,7 +445,7 @@
       document.querySelector('input[name="appMode"]:checked')?.value || "standard";
 
     const setupData = {
-      courseKey: selectedCourse,
+      courseKey: document.getElementById("courseSelect").value,
       players: players,
       tipsCategory: tipsCategory,
       messagesEnabled: messagesEnabled,
