@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Golf – Pointer les greens</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    button, select { touch-action: manipulation; font: inherit; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f4f5f7; color: #111827; font-size: 15px;
+      height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+    }
+    .haut { padding: 10px 14px; background: #111827; color: #f9fafb; display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; }
+    .haut h1 { font-size: 17px; }
+    .haut a { color: #f9fafb; }
+    select { padding: 8px; font-size: 16px; border-radius: 8px; }
+    #consigne { padding: 10px 14px 0; font-weight: 600; }
+    #etat { padding: 4px 14px 0; color: #4b5563; min-height: 22px; }
+    #trous { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; }
+    #trous button { width: 44px; height: 40px; border-radius: 8px; border: 2px solid #9ca3af; background: #fff; color: #111827; font-weight: 600; }
+    #trous button.ok { background: #dcfce7; border-color: #15803d; }
+    #trous button.suspect { background: #fee2e2; border-color: #b91c1c; }
+    #trous button.courant { outline: 3px solid #2563eb; outline-offset: 1px; }
+    #carte { flex: 1; min-height: 260px; }
+    .bas { display: flex; gap: 8px; padding: 10px 14px; flex-wrap: wrap; }
+    .bas button { flex: 1; min-width: 160px; min-height: 46px; padding: 10px; border: none; border-radius: 12px; font-weight: 600; background: #e5e7eb; color: #111827; }
+    .bas button.principal { background: #15803d; color: #fff; }
+    .bas button:disabled { opacity: 0.5; }
+    .num { width: 26px; height: 26px; line-height: 22px; border-radius: 50%; border: 2px solid #fff; background: #15803d; color: #fff; font-weight: 700; font-size: 13px; text-align: center; }
+    .num.suspect { background: #b91c1c; }
+  </style>
+</head>
+<body>
+
+  <div class="haut">
+    <h1>Pointer les greens</h1>
+    <select id="golf" aria-label="Golf"></select>
+    <a href="setup.html">Retour à l'appli</a>
+  </div>
+  <div id="consigne"></div>
+  <div id="etat" role="status"></div>
+  <div id="trous"></div>
+  <div id="carte"></div>
+  <div class="bas">
+    <button id="osm">Chercher dans OpenStreetMap</button>
+    <button id="telecharger" class="principal">Télécharger courses.json</button>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+  const $ = id => document.getElementById(id);
+  const CLE = "golfPointage"; // brouillon gardé sur cet appareil : { golf: { numéro: [lat, lon] } }
+  let courses, golf, courant = 0, brouillon = {};
+  try { brouillon = JSON.parse(localStorage.getItem(CLE)) || {}; } catch { /* brouillon illisible : on repart de courses.json */ }
+
+  const carte = L.map("carte");
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "© Esri | greens © contributeurs OpenStreetMap", maxZoom: 20, maxNativeZoom: 19 }).addTo(carte);
+  const calqueOsm = L.layerGroup().addTo(carte);
+  const calqueGreens = L.layerGroup().addTo(carte);
+
+  const trous = () => courses[golf].holes;
+  const pointe = h => Number.isFinite(h.greenLat) && Number.isFinite(h.greenLon);
+  const pos = h => L.latLng(h.greenLat, h.greenLon);
+  const mediane = v => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
+
+  function centre() {
+    const p = trous().filter(pointe);
+    if (p.length >= 3) return L.latLng(mediane(p.map(h => h.greenLat)), mediane(p.map(h => h.greenLon)));
+    return L.latLng(courses[golf].center);
+  }
+  // Un green à plus de 1,5 km du cœur du parcours est une erreur de saisie.
+  const suspect = h => pointe(h) && centre().distanceTo(pos(h)) > 1500;
+
+  function placer(h, latlng) {
+    h.greenLat = +latlng.lat.toFixed(5);
+    h.greenLon = +latlng.lng.toFixed(5);
+    const ref = courses.holeImageRefs?.[`${golf}-${h.number}`]?.green;
+    if (ref) Object.assign(ref, { lat: h.greenLat, lon: h.greenLon });
+    (brouillon[golf] ??= {})[h.number] = [h.greenLat, h.greenLon];
+    try { localStorage.setItem(CLE, JSON.stringify(brouillon)); }
+    catch { $("etat").textContent = "Brouillon non sauvegardé : télécharge le fichier avant de fermer."; }
+  }
+
+  function afficher() {
+    const h = trous()[courant];
+    const action = !pointe(h) ? "touche le centre du green" : suspect(h) ? "position fausse, touche le bon green" : "pointé, touche ailleurs pour corriger";
+    $("consigne").textContent = `Trou ${h.number} · Par ${h.par} · ${h.white} m : ${action}`;
+    $("trous").replaceChildren(...trous().map((t, i) => {
+      const b = document.createElement("button");
+      b.textContent = t.number;
+      b.className = (suspect(t) ? "suspect" : pointe(t) ? "ok" : "") + (i === courant ? " courant" : "");
+      b.setAttribute("aria-label", `Trou ${t.number}, ${suspect(t) ? "à corriger" : pointe(t) ? "pointé" : "à pointer"}`);
+      b.onclick = () => {
+        courant = i;
+        if (pointe(t) && !suspect(t)) carte.setView(pos(t), 18);
+        afficher();
+      };
+      return b;
+    }));
+    calqueGreens.clearLayers();
+    trous().filter(pointe).forEach(t => {
+      L.marker(pos(t), {
+        draggable: true,
+        icon: L.divIcon({ className: "", html: `<div class="num ${suspect(t) ? "suspect" : ""}">${t.number}</div>`, iconSize: [26, 26] })
+      }).on("dragend", e => { placer(t, e.target.getLatLng()); afficher(); })
+        .on("click", () => { courant = trous().indexOf(t); afficher(); })
+        .addTo(calqueGreens);
+    });
+  }
+
+  carte.on("click", e => {
+    if (!courses) return;
+    const h = trous()[courant];
+    const nouveau = !pointe(h) || suspect(h);
+    placer(h, e.latlng);
+    if (nouveau) {
+      const suivant = trous().findIndex(t => !pointe(t) || suspect(t));
+      if (suivant >= 0) courant = suivant;
+      else $("etat").textContent = "Tous les greens sont pointés. Télécharge courses.json, puis dépose-le sur GitHub.";
+    }
+    afficher();
+  });
+
+  function ouvrir(cle) {
+    golf = cle;
+    calqueOsm.clearLayers();
+    $("etat").textContent = "";
+    courant = Math.max(0, trous().findIndex(h => !pointe(h) || suspect(h)));
+    carte.setView(centre(), 16);
+    afficher();
+  }
+
+  /* --- OpenStreetMap --- */
+
+  // Propose un green par trou. Rennes a plusieurs parcours avec les mêmes numéros : on départage par la longueur.
+  function greensDepuisOsm(elements, holes) {
+    const pts = e => e.geometry.map(p => L.latLng(p.lat, p.lon));
+    const greens = elements.filter(e => e.tags.golf === "green" && e.geometry).map(e => L.latLngBounds(pts(e)).getCenter());
+    const lignes = elements.filter(e => e.tags.golf === "hole" && e.geometry?.length > 1);
+    const resultat = {};
+    holes.forEach(h => {
+      const choix = lignes
+        .filter(l => l.tags.ref === String(h.number) && (!l.tags.par || +l.tags.par === h.par))
+        .map(l => {
+          const p = pts(l);
+          return { fin: p[p.length - 1], ecart: Math.abs(p.slice(1).reduce((s, q, i) => s + p[i].distanceTo(q), 0) - h.white) / h.white };
+        })
+        .filter(c => c.ecart < 0.2)
+        .sort((a, b) => a.ecart - b.ecart)[0];
+      if (!choix) return;
+      const green = greens.map(g => ({ g, d: g.distanceTo(choix.fin) })).filter(x => x.d < 40).sort((a, b) => a.d - b.d)[0];
+      resultat[h.number] = green ? green.g : choix.fin;
+    });
+    return resultat;
+  }
+
+  $("osm").onclick = async () => {
+    const bouton = $("osm");
+    bouton.disabled = true;
+    $("etat").textContent = "Recherche dans OpenStreetMap…";
+    const c = centre(), cle = golf;
+    try {
+      const r = await fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        body: new URLSearchParams({ data: `[out:json][timeout:25];way[golf~"^(hole|green)$"](around:1500,${c.lat},${c.lng});out tags geom;` })
+      });
+      if (!r.ok) throw new Error("service occupé (HTTP " + r.status + "), réessaie dans une minute");
+      const { elements } = await r.json();
+      if (cle !== golf) return; // golf changé pendant la recherche
+      calqueOsm.clearLayers();
+      const contours = elements.filter(e => e.tags.golf === "green" && e.geometry);
+      contours.forEach(e => L.polygon(e.geometry.map(p => [p.lat, p.lon]), { color: "#facc15", weight: 2, fillOpacity: 0.1, interactive: false }).addTo(calqueOsm));
+      const trouves = greensDepuisOsm(elements, trous());
+      const remplis = trous().filter(h => (!pointe(h) || suspect(h)) && trouves[h.number]);
+      remplis.forEach(h => placer(h, trouves[h.number]));
+      $("etat").textContent = remplis.length
+        ? `${remplis.length} green(s) proposé(s) : trou ${remplis.map(h => h.number).join(", ")}. Vérifie-les un par un sur la photo.`
+        : contours.length ? `${contours.length} greens dessinés en jaune, sans numéro fiable : touche le bon pour chaque trou.`
+        : "Ce golf n'est pas détaillé dans OpenStreetMap : pointe les greens sur la photo.";
+      const suivant = trous().findIndex(h => !pointe(h) || suspect(h));
+      if (suivant >= 0) courant = suivant;
+      afficher();
+    } catch (err) {
+      $("etat").textContent = "OpenStreetMap indisponible : " + err.message;
+    } finally {
+      bouton.disabled = false;
+    }
+  };
+
+  $("telecharger").onclick = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(courses, null, 2)], { type: "application/json" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: "courses.json" });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+
+  fetch("courses.json", { cache: "no-store" })
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(data => {
+      courses = data;
+      const cles = Object.keys(courses).filter(k => courses[k].holes);
+      cles.forEach(k => {
+        $("golf").add(new Option(courses[k].label || courses[k].name, k));
+        golf = k;
+        trous().forEach(h => {
+          const p = brouillon[k]?.[h.number];
+          if (p) placer(h, L.latLng(p));
+        });
+      });
+      const demande = new URLSearchParams(location.search).get("golf");
+      $("golf").value = cles.includes(demande) ? demande : cles[0];
+      $("golf").onchange = e => ouvrir(e.target.value);
+      ouvrir($("golf").value);
+    })
+    .catch(err => {
+      $("etat").textContent = "Impossible de lire courses.json : " + err.message;
+      $("osm").disabled = $("telecharger").disabled = true;
+    });
+  </script>
+</body>
+</html>

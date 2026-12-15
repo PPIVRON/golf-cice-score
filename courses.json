@@ -1,6 +1,7 @@
 {
   "cice": {
     "name": "Garden Golf de Cicé-Blossac",
+    "label": "Cicé-Blossac",
     "holes": [
       { "number": 1,  "par": 4, "white": 347, "yellow": 336, "greenLat": 48.03783, "greenLon": -1.76912 },
       { "number": 2,  "par": 5, "white": 489, "yellow": 478, "greenLat": 48.03465, "greenLon": -1.76596 },
@@ -24,6 +25,7 @@
   },
   "rennes": {
     "name": "Golf de Rennes Saint-Jacques",
+    "label": "Rennes St-Jacques",
     "holes": [
       { "number": 1,  "par": 5, "white": 434, "yellow": 419, "greenLat": 48.06706, "greenLon": -1.74132 },
       { "number": 2,  "par": 4, "white": 337, "yellow": 305, "greenLat": 48.06527, "greenLon": -1.73851 },
@@ -43,6 +45,31 @@
       { "number": 16, "par": 4, "white": 342, "yellow": 342, "greenLat": 48.06562, "greenLon": -1.74116 },
       { "number": 17, "par": 3, "white": 156, "yellow": 126, "greenLat": 48.06591, "greenLon": -1.74351 },
       { "number": 18, "par": 5, "white": 497, "yellow": 426, "greenLat": 48.06714, "greenLon": -1.74861 }
+    ]
+  },
+  "freslonniere": {
+    "name": "Golf de La Freslonnière",
+    "label": "La Freslonnière",
+    "center": [48.10286, -1.76564],
+    "holes": [
+      { "number": 1,  "par": 5, "white": 456, "yellow": 393, "greenLat": null, "greenLon": null },
+      { "number": 2,  "par": 3, "white": 152, "yellow": 145, "greenLat": null, "greenLon": null },
+      { "number": 3,  "par": 4, "white": 286, "yellow": 272, "greenLat": null, "greenLon": null },
+      { "number": 4,  "par": 4, "white": 367, "yellow": 324, "greenLat": null, "greenLon": null },
+      { "number": 5,  "par": 4, "white": 369, "yellow": 360, "greenLat": null, "greenLon": null },
+      { "number": 6,  "par": 4, "white": 304, "yellow": 292, "greenLat": null, "greenLon": null },
+      { "number": 7,  "par": 4, "white": 231, "yellow": 231, "greenLat": null, "greenLon": null },
+      { "number": 8,  "par": 3, "white": 109, "yellow": 109, "greenLat": null, "greenLon": null },
+      { "number": 9,  "par": 4, "white": 369, "yellow": 359, "greenLat": null, "greenLon": null },
+      { "number": 10, "par": 5, "white": 435, "yellow": 427, "greenLat": null, "greenLon": null },
+      { "number": 11, "par": 3, "white": 201, "yellow": 187, "greenLat": null, "greenLon": null },
+      { "number": 12, "par": 5, "white": 496, "yellow": 467, "greenLat": null, "greenLon": null },
+      { "number": 13, "par": 4, "white": 276, "yellow": 276, "greenLat": null, "greenLon": null },
+      { "number": 14, "par": 5, "white": 526, "yellow": 512, "greenLat": null, "greenLon": null },
+      { "number": 15, "par": 3, "white": 95, "yellow": 95, "greenLat": null, "greenLon": null },
+      { "number": 16, "par": 4, "white": 280, "yellow": 272, "greenLat": null, "greenLon": null },
+      { "number": 17, "par": 4, "white": 401, "yellow": 370, "greenLat": null, "greenLon": null },
+      { "number": 18, "par": 4, "white": 304, "yellow": 279, "greenLat": null, "greenLon": null }
     ]
   },
   "holeImageRefs": {
