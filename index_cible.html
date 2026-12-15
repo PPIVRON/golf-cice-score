@@ -3,10 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <title>Golf – Score & GPS</title>
-  <meta name="version" content="cible-v7">  <!-- ICI -->
+  <meta name="version" content="cible-v10">  <!-- ICI -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Golf">
+  <link rel="apple-touch-icon" href="icone.png">
 
   <style>
+    button { touch-action: manipulation; } /* iPhone : pas de zoom en tapant vite sur + / - */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -200,11 +205,11 @@
     }
 
     .score-holes input {
-      width: 32px;
+      width: 48px;
       text-align: center;
       border-radius: 6px;
       border: 1px solid #d1d5db;
-      font-size: 11px;
+      font-size: 16px; /* sous 16px, l'iPhone zoome sur le champ */
       padding: 1px 2px;
     }
 
@@ -499,7 +504,8 @@
     #holeToast {
     display: none;
     position: fixed;
-    top: 70px;
+    bottom: 76px; /* en bas : ne masque ni le classement ni les onglets joueurs */
+    pointer-events: none;
     left: 50%;
     transform: translateX(-50%);
     background: rgba(17,24,39,0.92);
@@ -633,6 +639,46 @@
 }
     
 
+
+    .hole-nav { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .hole-nav .hole-line { flex: 1; margin-top: 0; flex-wrap: wrap; column-gap: 10px; }
+    .hole-nav-btn {
+      width: 44px; height: 44px; flex: none;
+      border: none; border-radius: 999px;
+      background: #374151; color: #f9fafb;
+      font-size: 24px; line-height: 1;
+    }
+    .hole-nav-btn:disabled { opacity: 0.3; }
+
+    button.score-value {
+      background: none; border: 2px solid transparent; border-radius: 12px;
+      color: #111827; font-family: inherit; min-width: 64px; min-height: 48px;
+    }
+    button.score-value.non-saisi { color: #6b7280; border: 2px dashed #9ca3af; }
+    #scoreHint { text-align: center; font-size: 13px; color: #4b5563; margin-top: 6px; min-height: 18px; }
+    #missingHoles { font-size: 13px; color: #92400e; margin-top: 6px; }
+    #missingHoles:empty { display: none; }
+
+    .ranking-row { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e5e7eb; font-size: 15px; }
+    .ranking-row.leader { font-weight: 700; }
+    .ranking-trigram { flex: 1; }
+
+    /* Carte plein écran : la distance et le conseil restent visibles */
+    #closeFullscreenBtn { display: none; }
+    .carte-plein-ecran #closeFullscreenBtn { display: block; }
+    .carte-plein-ecran #mapContainer {
+      position: fixed !important; inset: 0; z-index: 9999 !important;
+      width: 100% !important; height: 100vh !important; height: 100dvh !important;
+      border-radius: 0 !important;
+    }
+    .carte-plein-ecran .gps-distance {
+      position: fixed; top: 10px; left: 10px; right: 120px; z-index: 10000;
+    }
+    .carte-plein-ecran #gpsClubRecommande:not(:empty) {
+      position: fixed; left: 10px; right: 10px; bottom: 28px; z-index: 10000;
+      background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font-size: 14px;
+    }
+
   </style>
 
   <!-- Leaflet - à ajouter juste avant </head> -->
@@ -650,6 +696,8 @@
 
   <header>
     <div class="course-name" id="courseName">Garden Golf de Cicé-Blossac</div>
+    <div class="hole-nav">
+    <button class="hole-nav-btn" id="prevHoleBtn" aria-label="Trou précédent">‹</button>
     <div class="hole-line">
       <div>
         Trou <span id="holeNumber">1</span>
@@ -659,6 +707,8 @@
         Total <span id="totalScore">0</span>
         <span id="totalVsPar">(E)</span>
       </div>
+    </div>
+    <button class="hole-nav-btn" id="nextHoleBtn" aria-label="Trou suivant">›</button>
     </div>
 
     <!-- AJOUTER ICI le sélecteur de repère -->
@@ -696,9 +746,11 @@
           </div>
           <div class="score-current-number">
             <button class="score-btn" id="decreaseScore">−</button>
-            <div class="score-value" id="currentHoleScore">4</div>
+            <button class="score-value" id="currentHoleScore">4</button>
             <button class="score-btn" id="increaseScore">+</button>
           </div>
+          <div id="scoreHint"></div>
+          <div id="missingHoles"></div>
           <div class="score-extra">
           <div>
             <span>Putts :</span>
@@ -749,7 +801,6 @@
 
           <!-- Bouton fermeture plein écran -->
           <button id="closeFullscreenBtn" style="
-            display: none;
             position: fixed;
             top: 10px;
             right: 10px;
@@ -922,19 +973,16 @@
 </div>
 
 
+<script src="commun.js?v=40"></script>
 <script>
 
     let holeTips = {};
 
-   (function () {
-      const ok = sessionStorage.getItem("golfAccessOK");
-      if (ok !== "1") {
-        window.location.href = "ppv.html";
-      }
-    })();
+    exigerAcces();
 
     // Lecture config partie depuis setup.html
-    const golfSetup = JSON.parse(sessionStorage.getItem("golfSetup"));
+    const partieSauvee = lirePartie();
+    const golfSetup = partieSauvee?.setup;
     if (!golfSetup) {
       window.location.href = "setup.html";
       throw new Error("Configuration absente : retour au setup");
@@ -1114,6 +1162,26 @@
   // Variables d’état global (course sélectionnée, index du trou, etc.)
   // let currentCourseKey = "cice"; // par ex.
   let currentHoleIndex = 0;
+
+  function sauverPartie() {
+    ecrirePartie({ setup: golfSetup, players, currentHoleIndex, currentPlayerIndex });
+  }
+
+  // Reprend les scores déjà saisis ; ignorés si le parcours a changé de nombre de trous
+  function restaurerPartie() {
+    if (!partieSauvee?.players) return;
+    partieSauvee.players.forEach((p, i) => {
+      if (!players[i] || p.holes.length !== players[i].holes.length) return;
+      players[i].teeColor = p.teeColor;
+      players[i].holes.forEach((h, j) => {
+        h.score = p.holes[j].score;
+        h.putts = p.holes[j].putts;
+      });
+    });
+    if (getCurrentCourse().holes[partieSauvee.currentHoleIndex]) currentHoleIndex = partieSauvee.currentHoleIndex;
+    if (players[partieSauvee.currentPlayerIndex]) currentPlayerIndex = partieSauvee.currentPlayerIndex;
+    currentTeeColor = getCurrentPlayer().teeColor;
+  }
   let watchId = null;
   let gpsActive = false;
 
@@ -1172,6 +1240,7 @@
       currentTeeColor = e.target.value;
       getCurrentPlayer().teeColor = currentTeeColor;
       renderHeader();
+      sauverPartie();
     });
   });
 
@@ -1204,6 +1273,7 @@
       }));
     });
 
+    restaurerPartie();
     updateTotals();
   }
 
@@ -1218,6 +1288,8 @@
     const distance = currentTeeColor === "yellow" ? hole.yellow : hole.white;
     const label = currentTeeColor === "yellow" ? "Jaune" : "Blanc";
     holeDistanceEl.textContent = `${distance} m (${label})`;
+    document.getElementById("prevHoleBtn").disabled = currentHoleIndex === 0;
+    document.getElementById("nextHoleBtn").disabled = currentHoleIndex === course.holes.length - 1;
   }
 
   function updateTotals() {
@@ -1248,6 +1320,12 @@
     statsTotalScoreEl.textContent = total;
     statsTotalVsParEl.textContent = vsParText;
     statsTotalPuttsEl.textContent = totalPutts;
+
+    const manquants = player.holes.slice(0, currentHoleIndex).filter(h => h.score === null).map(h => h.number);
+    document.getElementById("missingHoles").textContent =
+      manquants.length ? `⚠️ Sans score, non compté : trou ${manquants.join(", ")}` : "";
+
+    sauverPartie(); // appelé après chaque changement de score, de trou ou de joueur
   }
 
   function updateStatsAnalysis() {
@@ -1536,6 +1614,9 @@ function renderEtalonnageTabs() {
     const displayedScore =
       (hole.score === null || hole.score === undefined) ? getCurrentHole().par : hole.score;
     currentHoleScoreEl.textContent = displayedScore;
+    const nonSaisi = hole.score === null;
+    currentHoleScoreEl.classList.toggle("non-saisi", nonSaisi);
+    document.getElementById("scoreHint").textContent = nonSaisi ? `Touche le ${displayedScore} pour valider le par` : "";
 
     const displayedPutts =
       (hole.putts === null || hole.putts === undefined) ? "-" : hole.putts;
@@ -1564,7 +1645,7 @@ function renderEtalonnageTabs() {
       tr.innerHTML = `
         <td>${hole.number}</td>
         <td>${hole.par}</td>
-        <td><input type="number" min="1" data-index="${index}" value="${score}"></td>
+        <td><input type="number" inputmode="numeric" min="1" data-index="${index}" value="${score}"></td>
         <td>${diffText}</td>
       `;
       holesTableBody.appendChild(tr);
@@ -1665,11 +1746,23 @@ function renderEtalonnageTabs() {
     let score = hole.score ?? getCurrentHole().par;
     score++;
     hole.score = score;
-    currentHoleScoreEl.textContent = score;
+    renderHoleScore();
     updateTotals();
     renderHolesTable();
     renderStatsDetail();
     renderRankingBand(); // AJOUT
+    updateStatsAnalysis();
+  });
+
+  currentHoleScoreEl.addEventListener("click", () => {
+    const hole = getCurrentPlayerHole();
+    if (hole.score !== null) return;
+    hole.score = getCurrentHole().par;
+    renderHoleScore();
+    updateTotals();
+    renderHolesTable();
+    renderStatsDetail();
+    renderRankingBand();
     updateStatsAnalysis();
   });
 
@@ -1679,7 +1772,7 @@ function renderEtalonnageTabs() {
     if (score > 1) {
       score--;
       hole.score = score;
-      currentHoleScoreEl.textContent = score;
+      renderHoleScore();
       updateTotals();
       renderHolesTable();
       renderStatsDetail();
@@ -1752,33 +1845,16 @@ function renderEtalonnageTabs() {
     });
   });
 
-  // Swipe gauche/droite pour changer de trou
-  let touchStartX = 0;
-  let touchEndX = 0;
-    document.addEventListener("touchstart", e => {
-    if (e.target.closest('#mapContainer')) return;
-    touchStartX = e.changedTouches[0].screenX;
-  });
-
-  document.addEventListener("touchend", e => {
-    if (e.target.closest('#mapContainer')) return;
-    touchEndX = e.changedTouches[0].screenX;
-    handleSwipe();
-  });
-
-
-  function handleSwipe() {
-    const delta = touchEndX - touchStartX;
-    if (Math.abs(delta) < 60) return;
-    const course = getCurrentCourse();
-    if (delta < 0 && currentHoleIndex < course.holes.length - 1) {
-      currentHoleIndex++;
-      renderHole();
-    } else if (delta > 0 && currentHoleIndex > 0) {
-      currentHoleIndex--;
-      renderHole();
-    }
+  // Changement de trou : boutons ‹ › et balayage horizontal
+  function changerTrou(pas) {
+    const index = currentHoleIndex + pas;
+    if (!getCurrentCourse()?.holes[index]) return;
+    currentHoleIndex = index;
+    renderHole();
   }
+  document.getElementById("prevHoleBtn").addEventListener("click", () => changerTrou(-1));
+  document.getElementById("nextHoleBtn").addEventListener("click", () => changerTrou(1));
+  installerBalayage(changerTrou);
 
   // --- GPS / watchPosition (reprendre ta logique v12) ---
 
@@ -1865,6 +1941,7 @@ function renderEtalonnageTabs() {
     if(gpsActive&&lastGpsPosition)pts.push([lastGpsPosition.lat,lastGpsPosition.lon]);
     userInteracting=true;autoFollowSuspendedUntil=Date.now()+4000;
     map.fitBounds(L.latLngBounds(pts),{padding:[35,35],maxZoom:18});
+    setTimeout(()=>{userInteracting=false;},300); // sinon la boussole reste bloquée
   }
   function shotClubAdvice(trigram,distance){
     const clubs=(playersClubs[trigram]||defaultClubs).filter(c=>Number.isFinite(Number(c.distance))&&Number(c.distance)>0)
@@ -2167,6 +2244,7 @@ function renderEtalonnageTabs() {
     gpsRefreshTimer = setInterval(refreshGpsDisplay, 5000);
     gpsActive = true;
     toggleGpsBtn.textContent = "Arrêter GPS live";
+    garderEcranAllume(true);
 
     watchId = navigator.geolocation.watchPosition(
       handleGpsSuccess,
@@ -2190,6 +2268,7 @@ function renderEtalonnageTabs() {
   if (linePlayerToTarget && map) map.removeLayer(linePlayerToTarget);
   linePlayerToTarget = null;
   toggleGpsBtn.textContent = "Activer GPS live";
+  garderEcranAllume(false);
   gpsStatusEl.textContent = "GPS inactif";
   gpsDistanceValueEl.textContent = "‑‑‑";
   gpsCoordsTextEl.textContent = "Lat: ‑‑, Lon: ‑‑";
@@ -2209,41 +2288,13 @@ function renderEtalonnageTabs() {
   });
 
  
-  function computeRanking() {
-    return players
-      .map(player => {
-        let total = 0;
-        let parTotal = 0;
-        let holesPlayed = 0;
-        player.holes.forEach(h => {
-          if (h.score !== null) {
-            total += h.score;
-            parTotal += h.par;
-            holesPlayed++;
-          }
-        });
-        const diff = total - parTotal;
-        const diffText = holesPlayed === 0
-          ? "—"
-          : (diff === 0 ? "E" : (diff > 0 ? "+" + diff : diff.toString()));
-        return {
-          trigram: player.trigram,
-          score: total,
-          diffText: diffText,
-          holesPlayed: holesPlayed
-        };
-      })
-      .sort((a, b) => a.score - b.score);
-  }
-
-
   function renderRankingBand() {
     if (players.length <= 1) {
       rankingBandEl.style.display = "none";
       return;
     }
 
-    const ranking = computeRanking();
+    const ranking = calculerClassement(players);
     rankingBandEl.style.display = "flex";
     rankingBandEl.innerHTML = "";
 
@@ -2268,7 +2319,7 @@ function renderEtalonnageTabs() {
 
 
   function renderRankingDetail() {
-    const ranking = computeRanking();
+    const ranking = calculerClassement(players);
     rankingDetailEl.innerHTML = "";
 
     ranking.forEach((p, index) => {
@@ -2277,7 +2328,7 @@ function renderEtalonnageTabs() {
       row.innerHTML = `
         <div class="ranking-pos">${index + 1}</div>
         <div class="ranking-trigram">${p.trigram}</div>
-        <div class="ranking-score">${p.score > 0 ? p.score + " (" + p.diffText + ")" : "—"}</div>
+        <div class="ranking-score">${p.score > 0 ? `${p.score} (${p.diffText}) · ${p.holesPlayed} tr.` : "—"}</div>
       `;
       rankingDetailEl.appendChild(row);
     });
@@ -2318,55 +2369,13 @@ function renderEtalonnageTabs() {
 
    // --- Bouton Nouvelle partie ---
   document.getElementById("btnNewGame").addEventListener("click", () => {
-    const ppvUrl = sessionStorage.getItem("ppvUrl");
-    sessionStorage.clear();
-    if (ppvUrl) {
-      window.location.href = ppvUrl;
-    } else {
-      window.location.href = "ppv.html";
-    }
+    if (partieACommence(lirePartie()) &&
+        !confirm("Effacer les scores de cette partie et en commencer une nouvelle ?")) return;
+    localStorage.removeItem(CLE_PARTIE);
+    window.location.href = "setup.html";
   });
 
-  // --- Bouton plein écran carte ---
-  document.getElementById("fullscreenMapBtn").addEventListener("click", () => {
-    const container = document.getElementById("mapContainer");
-    const closeBtn = document.getElementById("closeFullscreenBtn");
-
-    if (container.style.height === "100vh") {
-      container.style.height = "300px";
-      container.style.position = "relative";
-      container.style.top = "";
-      container.style.left = "";
-      container.style.zIndex = "1";
-      container.style.width = "100%";
-      closeBtn.style.display = "none";
-      document.getElementById("fullscreenMapBtn").textContent = "Plein écran";
-    } else {
-      container.style.height = "100vh";
-      container.style.position = "fixed";
-      container.style.top = "0";
-      container.style.left = "0";
-      container.style.zIndex = "9999";
-      container.style.width = "100%";
-      closeBtn.style.display = "block";
-      document.getElementById("fullscreenMapBtn").textContent = "Plein écran";
-    }
-    setTimeout(() => { if (map) map.invalidateSize(); }, 100);
-  });
-
-  // --- Bouton fermeture plein écran ---
-  document.getElementById("closeFullscreenBtn").addEventListener("click", () => {
-    const container = document.getElementById("mapContainer");
-    container.style.height = "300px";
-    container.style.position = "relative";
-    container.style.top = "";
-    container.style.left = "";
-    container.style.zIndex = "1";
-    container.style.width = "100%";
-    document.getElementById("closeFullscreenBtn").style.display = "none";
-    document.getElementById("fullscreenMapBtn").textContent = "Plein écran";
-    setTimeout(() => { if (map) map.invalidateSize(); }, 100);
-  });
+  installerPleinEcran(() => map);
 
   document.getElementById("centerMapBtn").addEventListener("click",frameShot);
   document.getElementById("resetTargetBtn").addEventListener("click",()=>{
@@ -2374,35 +2383,7 @@ function renderEtalonnageTabs() {
     refreshGpsDisplay();frameShot();
   });
 
-  // --- Boussole globale ---
-  function activerBoussole() {
-    window.addEventListener('deviceorientation', (e) => {
-      if (!map || userInteracting) return;
-      if (e.webkitCompassHeading !== null && e.webkitCompassHeading !== undefined) {
-        map.setBearing(-e.webkitCompassHeading); // AJOUT du -
-      }
-    });
-  }
-
-
-  document.getElementById("compassBtn").addEventListener("click", () => {
-    if (typeof DeviceOrientationEvent !== 'undefined' &&
-        typeof DeviceOrientationEvent.requestPermission === 'function') {
-      DeviceOrientationEvent.requestPermission()
-        .then(response => {
-          if (response === 'granted') {
-            activerBoussole();
-            document.getElementById("compassBtn").textContent = "🧭✅";
-          } else {
-            document.getElementById("compassBtn").textContent = "🧭❌";
-          }
-        });
-    } else {
-      activerBoussole();
-      document.getElementById("compassBtn").textContent = "🧭✅";
-    }
-
-  });
+  installerBoussole(() => map, () => userInteracting);
 
   // --- Onglets vue Stats ---
   function showStatsView(view) {
@@ -2504,12 +2485,12 @@ function renderEtalonnageTabs() {
     });
 
     // Init
-    const teeRadioInit = document.querySelector(`input[name="teeColor"][value="${currentTeeColor}"]`);
-    if (teeRadioInit) teeRadioInit.checked = true;
 
     initPlayersClubs();
     initPlayersComfort();
     initCourseTotals();
+    const teeRadioInit = document.querySelector(`input[name="teeColor"][value="${currentTeeColor}"]`);
+    if (teeRadioInit) teeRadioInit.checked = true;
     renderHole();
     showView("score");
   })
@@ -2517,6 +2498,6 @@ function renderEtalonnageTabs() {
 
 </script>
 
-  <div style="text-align:center; font-size:10px; color:#9ca3af; padding:4px 0 8px;">v8_cible</div>
+  <div style="text-align:center; font-size:10px; color:#9ca3af; padding:4px 0 8px;">v10_cible</div>
 </body>
 </html>

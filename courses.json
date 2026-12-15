@@ -25,7 +25,7 @@
   "rennes": {
     "name": "Golf de Rennes Saint-Jacques",
     "holes": [
-      { "number": 1,  "par": 4, "white": 434, "yellow": 419, "greenLat": 48.06706, "greenLon": -1.74132 },
+      { "number": 1,  "par": 5, "white": 434, "yellow": 419, "greenLat": 48.06706, "greenLon": -1.74132 },
       { "number": 2,  "par": 4, "white": 337, "yellow": 305, "greenLat": 48.06527, "greenLon": -1.73851 },
       { "number": 3,  "par": 4, "white": 369, "yellow": 339, "greenLat": 48.03543, "greenLon": -1.74027 },
       { "number": 4,  "par": 3, "white": 157, "yellow": 134, "greenLat": 48.06193, "greenLon": -1.74231 },
@@ -39,7 +39,7 @@
       { "number": 12, "par": 4, "white": 358, "yellow": 358, "greenLat": 48.06237, "greenLon": -1.74150 },
       { "number": 13, "par": 4, "white": 356, "yellow": 330, "greenLat": 48.06507, "greenLon": -1.74018 },
       { "number": 14, "par": 5, "white": 461, "yellow": 439, "greenLat": 48.06158, "greenLon": -1.74379 },
-      { "number": 15, "par": 3, "white": 309, "yellow": 278, "greenLat": 48.06397, "greenLon": -1.74437 },
+      { "number": 15, "par": 4, "white": 309, "yellow": 278, "greenLat": 48.06397, "greenLon": -1.74437 },
       { "number": 16, "par": 4, "white": 342, "yellow": 342, "greenLat": 48.06562, "greenLon": -1.74116 },
       { "number": 17, "par": 3, "white": 156, "yellow": 126, "greenLat": 48.06591, "greenLon": -1.74351 },
       { "number": 18, "par": 5, "white": 497, "yellow": 426, "greenLat": 48.06714, "greenLon": -1.74861 }

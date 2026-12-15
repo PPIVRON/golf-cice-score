@@ -4,7 +4,12 @@
   <meta charset="UTF-8">
   <title>Golf – Configuration partie</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Golf">
+  <link rel="apple-touch-icon" href="icone.png">
   <style>
+    button { touch-action: manipulation; } /* iPhone : pas de zoom en tapant vite sur + / - */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -222,6 +227,13 @@
 
   <h1>Configuration de la partie</h1>
 
+  <!-- Partie en cours -->
+  <div class="card" id="resumeCard" hidden>
+    <h2>Partie en cours</h2>
+    <p id="resumeText" style="font-size:14px; margin-bottom:12px;"></p>
+    <button class="btn-start" id="btnResume">Reprendre la partie →</button>
+  </div>
+
   <!-- Parcours -->
   <div class="card">
     <h2>Parcours</h2>
@@ -281,14 +293,25 @@
   <button class="btn-start" id="btnStart">Démarrer la partie →</button>
 
 
+  <script src="commun.js?v=40"></script>
   <script>
-  // Vérification accès
-  (function () {
-    const ok = sessionStorage.getItem("golfAccessOK");
-    if (ok !== "1") {
-      window.location.href = "ppv.html";
-    }
-  })();
+  exigerAcces();
+
+  const pageDeJeu = setup => setup.appMode === "cible" ? "index_cible.html" : "index.html";
+
+  function afficherReprise() {
+    const partie = lirePartie();
+    const visible = partieACommence(partie);
+    document.getElementById("resumeCard").hidden = !visible;
+    if (!visible) return;
+    const parcours = document.querySelector(`.course-btn[data-course="${partie.setup.courseKey}"]`)?.textContent;
+    document.getElementById("resumeText").textContent =
+      `${parcours || partie.setup.courseKey} · ${partie.players.map(p => p.trigram).join(", ")} · trou ${partie.currentHoleIndex + 1}`;
+  }
+  document.getElementById("btnResume").addEventListener("click", () => {
+    window.location.href = pageDeJeu(lirePartie().setup);
+  });
+  window.addEventListener("pageshow", afficherReprise); // aussi au retour arrière
 
   let selectedCourse = "cice";
   let nbPlayers = 1;
@@ -417,8 +440,10 @@
       appMode: appMode
     };
 
-    sessionStorage.setItem("golfSetup", JSON.stringify(setupData));
-    window.location.href = appMode === "cible" ? "index_cible.html" : "index.html";
+    if (partieACommence(lirePartie()) &&
+        !confirm("Une partie est en cours. Effacer ses scores et en commencer une nouvelle ?")) return;
+    ecrirePartie({ setup: setupData });
+    window.location.href = pageDeJeu(setupData);
   });
 
   renderPlayersForm();
