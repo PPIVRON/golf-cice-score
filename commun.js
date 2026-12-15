@@ -1,4 +1,4 @@
-// Code commun à ppv.html, setup.html, index.html et index_cible.html (v40)
+// Code commun à ppv.html, setup.html, index.html et index_cible.html (v41)
 
 /* ---------- Accès ---------- */
 
@@ -199,7 +199,8 @@ function capBoussole(e) {
 
 function installerBoussole(getMap, estEnPause) {
   const bouton = document.getElementById("compassBtn");
-  const evenement = "ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation";
+  // iPhone : deviceorientation ; Android : deviceorientationabsolute. capBoussole ignore les valeurs inutilisables.
+  const evenements = ["deviceorientation", "deviceorientationabsolute"];
   let active = false;
   let recu = false;
 
@@ -216,7 +217,7 @@ function installerBoussole(getMap, estEnPause) {
 
   function arreter(texte) {
     active = false;
-    window.removeEventListener(evenement, surOrientation);
+    evenements.forEach(n => window.removeEventListener(n, surOrientation));
     getMap()?.setBearing(0);
     bouton.textContent = texte;
   }
@@ -234,7 +235,7 @@ function installerBoussole(getMap, estEnPause) {
     active = true;
     recu = false;
     bouton.textContent = "🧭…";
-    window.addEventListener(evenement, surOrientation);
+    evenements.forEach(n => window.addEventListener(n, surOrientation));
     setTimeout(() => { if (active && !recu) arreter("🧭❌"); }, 3000);
   });
 }

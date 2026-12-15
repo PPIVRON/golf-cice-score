@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Golf – Score & GPS</title>
-  <meta name="version" content="v40">  <!-- ICI -->
+  <meta name="version" content="v41">  <!-- ICI -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -854,7 +854,7 @@
 </div>
 
 
-<script src="commun.js?v=40"></script>
+<script src="commun.js?v=41"></script>
 <script>
 
     let holeTips = {};
@@ -1631,6 +1631,7 @@ function renderEtalonnageTabs() {
   // --- Navigation vues ---
 
   function showView(view) {
+    if (view !== "score") document.getElementById("holeToast").style.display = "none"; // masquait les boutons de la carte
     viewScore.classList.remove("active");
     viewGps.classList.remove("active");
     viewStats.classList.remove("active");
@@ -2151,6 +2152,6 @@ function renderEtalonnageTabs() {
 
 </script>
 
-  <div style="text-align:center; font-size:10px; color:#9ca3af; padding:4px 0 8px;">v40</div>
+  <div style="text-align:center; font-size:10px; color:#9ca3af; padding:4px 0 8px;">v41</div>
 </body>
 </html>

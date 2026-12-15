@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Golf – Score & GPS</title>
-  <meta name="version" content="cible-v10">  <!-- ICI -->
+  <meta name="version" content="cible-v11">  <!-- ICI -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -678,6 +678,8 @@
       position: fixed; left: 10px; right: 10px; bottom: 28px; z-index: 10000;
       background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font-size: 14px;
     }
+    /* Déjà affiché à côté de la cible : on libère la carte */
+    .carte-plein-ecran #gpsClubRecommande > div:nth-child(-n+2) { display: none; }
 
   </style>
 
@@ -973,7 +975,7 @@
 </div>
 
 
-<script src="commun.js?v=40"></script>
+<script src="commun.js?v=41"></script>
 <script>
 
     let holeTips = {};
@@ -1814,6 +1816,7 @@ function renderEtalonnageTabs() {
   // --- Navigation vues ---
 
   function showView(view) {
+    if (view !== "score") document.getElementById("holeToast").style.display = "none"; // masquait les boutons de la carte
     viewScore.classList.remove("active");
     viewGps.classList.remove("active");
     viewStats.classList.remove("active");
@@ -1941,7 +1944,6 @@ function renderEtalonnageTabs() {
     if(gpsActive&&lastGpsPosition)pts.push([lastGpsPosition.lat,lastGpsPosition.lon]);
     userInteracting=true;autoFollowSuspendedUntil=Date.now()+4000;
     map.fitBounds(L.latLngBounds(pts),{padding:[35,35],maxZoom:18});
-    setTimeout(()=>{userInteracting=false;},300); // sinon la boussole reste bloquée
   }
   function shotClubAdvice(trigram,distance){
     const clubs=(playersClubs[trigram]||defaultClubs).filter(c=>Number.isFinite(Number(c.distance))&&Number(c.distance)>0)
@@ -2498,6 +2500,6 @@ function renderEtalonnageTabs() {
 
 </script>
 
-  <div style="text-align:center; font-size:10px; color:#9ca3af; padding:4px 0 8px;">v10_cible</div>
+  <div style="text-align:center; font-size:10px; color:#9ca3af; padding:4px 0 8px;">v11_cible</div>
 </body>
 </html>
